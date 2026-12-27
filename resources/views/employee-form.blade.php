@@ -1,0 +1,8 @@
+<form method="post" action="/employees{{ $record ? '/'.$record->id : '' }}" class="row g-3">@csrf @if($record) @method('PUT') @endif
+@foreach(['code' => ['Code', 'text'], 'name' => ['Name', 'text'], 'job_title' => ['Job', 'text'], 'phone' => ['Phone', 'text'], 'joined_on' => ['Joined', 'date'], 'left_on' => ['Left', 'date'], 'leave_days' => ['Annual leave days', 'number'], 'salary' => ['Monthly salary (Rs.)', 'number']] as $f => [$label, $type])
+@php($value = match($f) { 'salary' => $record ? $record->salary_cents / 100 : '', 'leave_days' => $record->leave_days ?? 21, 'joined_on', 'left_on' => $record?->$f?->toDateString(), default => $record?->$f })
+<div class="col-md-3"><label class="form-label" for="{{ $f }}">{{ $label }}</label><input class="form-control" id="{{ $f }}" name="{{ $f }}" type="{{ $type }}" @if($f === 'salary') step="0.01" @endif value="{{ old($f, $value) }}" @required(! in_array($f, ['phone', 'left_on']))></div>
+@endforeach
+<div class="col-md-3"><label class="form-label" for="department_id">Department</label><select class="form-select" id="department_id" name="department_id" required>@foreach($departments as $d)<option value="{{ $d->id }}" @selected(old('department_id', $record?->department_id) == $d->id)>{{ $d->name }}</option>@endforeach</select></div>
+<div class="col-md-3"><label class="form-label" for="user_id">Login account</label><select class="form-select" id="user_id" name="user_id"><option value="">None</option>@foreach($accounts as $a)<option value="{{ $a->id }}" @selected(old('user_id', $record?->user_id) == $a->id)>{{ $a->name }}, {{ $a->email }}</option>@endforeach</select></div>
+<div class="col-12"><button class="btn btn-primary">{{ $record ? 'Save employee' : 'Add employee' }}</button></div></form>
